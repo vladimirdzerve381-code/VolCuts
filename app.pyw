@@ -26,6 +26,9 @@ sys.path.insert(0, str(APP_DIR))
 
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
+import i18n                                   # перевод интерфейса: русский / English
+i18n.install_tk(tk, messagebox, ttk)
+tr = i18n.tr
 
 IS_WIN = os.name == "nt"
 NO_WINDOW = 0x08000000 if IS_WIN else 0
@@ -187,7 +190,7 @@ class Runner:
     def start(self, argv):
         self.stopped = False
         self.started = time.time()
-        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
+        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1", VOLCUTS_LANG=i18n.LANG)
         kw = dict(stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                   cwd=str(APP_DIR), env=env, encoding="utf-8", errors="replace", bufsize=1)
         if IS_WIN:
@@ -1331,6 +1334,8 @@ PARAM_GROUPS = [
     ]),
     ("Субтитры", [
         ("SUBTITLES", "bool", "Делать субтитры", "", None),
+        ("LANGUAGE", "choice", "Язык речи на видео", "На каком языке говорит стример. «Сам» - программа определит язык по голосу (чуть медленнее).",
+         [("ru", "Русский"), ("en", "English"), ("uk", "Українська"), ("auto", "Сам")]),
         ("WHISPER_MODEL", "choice", "Точность распознавания речи", "Больше модель: точнее, но медленнее.",
          [("tiny", "tiny"), ("base", "base"), ("small", "small"), ("medium", "medium"), ("large-v3", "large")]),
         ("SUB_UPPERCASE", "bool", "Заглавными буквами", "", None),
@@ -1508,7 +1513,7 @@ class ParamRows(tk.Frame):
         self.note.configure(text="Вернул стандартные.")
 
 
-SUB_KEYS = ["SUBTITLES", "WHISPER_MODEL", "SUB_UPPERCASE", "CENSOR", "SUB_SIZE", "STICKER_STRETCH"]
+SUB_KEYS = ["SUBTITLES", "LANGUAGE", "WHISPER_MODEL", "SUB_UPPERCASE", "CENSOR", "SUB_SIZE", "STICKER_STRETCH"]
 INS_KEYS = ["INSERT_MAX_SEC", "INSERT_GREEN_KEY", "INSERT_KEY_SIMILARITY", "INSERT_CENTER_WIDTH", "INSERT_DUCK"]
 LEN_KEYS = ["PRE_SECONDS", "POST_SECONDS", "MIN_LEN", "MAX_LEN", "SHORT_ON", "SHORT_PRE", "SHORT_POST", "SHORT_MIN", "SHORT_MAX"]
 LIVE_GROUPS = [
@@ -1806,6 +1811,13 @@ class App:
             dl.bind("<Button-1>", lambda e: __import__("webbrowser").open(DONATE_URL))
             dl.bind("<Enter>", lambda e: dl.configure(fg=ACCENT_TEXT))
             dl.bind("<Leave>", lambda e: dl.configure(fg=MUTED))
+        sw = tk.Frame(side, bg=SIDE)
+        sw.pack(side="bottom", anchor="w", padx=24, pady=(0, 6))
+        for code, name in (("ru", "RU"), ("en", "EN")):
+            on = (i18n.LANG == code)
+            lb = tk.Label(sw, text=name, bg=SIDE, fg=(TEXT if on else MUTED), font=(FONT_B if on else FONT_S), cursor="hand2")
+            lb.pack(side="left", padx=(0, 10))
+            lb.bind("<Button-1>", lambda e, c=code: self.set_language(c))
         groups = {"live": "НАРЕЗКА", "clips": "БИБЛИОТЕКА", "params": "СИСТЕМА"}
         wrap = tk.Frame(side, bg=SIDE)
         wrap.pack(fill="x", padx=12)
@@ -1823,6 +1835,21 @@ class App:
                 w.bind("<Enter>", lambda e, k=key: self._nav_hover(k, True))
                 w.bind("<Leave>", lambda e, k=key: self._nav_hover(k, False))
             self.nav[key] = (row, bar, lb)
+
+    def set_language(self, code):
+        if code == i18n.LANG:
+            return
+        if self.runner.busy:
+            messagebox.showwarning("VolCuts", "Сейчас идёт работа. Дождитесь конца или нажмите «Стоп», потом смените язык.")
+            return
+        self.settings["lang"] = code
+        save_settings(self.settings)
+        try:
+            subprocess.Popen([sys.executable, str(APP_DIR / "app.pyw")], cwd=str(APP_DIR))
+        except OSError as e:
+            messagebox.showerror("VolCuts", f"{e}")
+            return
+        self.root.destroy()
 
     def _nav_hover(self, key, on):
         if key == self.current:
@@ -1878,9 +1905,9 @@ class App:
     def log_line(self, s, tag=None):
         low = s.lower()
         if tag is None:
-            if any(w in low for w in ("traceback", "ошибка", "error", "не удалось", "не получилось")):
+            if any(w in low for w in ("traceback", "ошибка", "error", "не удалось", "не получилось", "failed", "could not", "did not")):
                 tag = "err"
-            elif any(w in low for w in ("готов", "сохран", "клип готов", "сделал")):
+            elif any(w in low for w in ("готов", "сохран", "клип готов", "сделал", "ready", "saved", "done:")):
                 tag = "ok"
         self.text.configure(state="normal")
         self.text.insert("end", s + "\n", tag or ())

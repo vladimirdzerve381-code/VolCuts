@@ -1,51 +1,57 @@
 # VolCuts
 
-Программа для Windows, которая сама нарезает вертикальные клипы (9:16, под TikTok / Shorts / Reels) со стримов Twitch: и с записей, и прямо во время эфира.
+[English](README.md) · [Русский](README.ru.md)
 
-Выкладывать клипы нужно самому. Программа их только режет.
+A Windows app that automatically cuts vertical clips (9:16, for TikTok / Shorts / Reels) from Twitch streams: from recordings (VODs) and live, while the stream is on.
 
-## Что умеет
+You post the clips yourself. The app only cuts them.
 
-- **Live**: следит за эфиром и режет клип, когда чат и звук «взрываются».
-- **Запись стрима**: берёт ссылку на запись (VOD) и находит самые яркие моменты.
-- **Минутки**: режет длинное видео на куски по минуте в формате телефона.
-- **Субтитры** на любое видео, с подсветкой слов и заменой мата картинками-стикерами.
-- Умеет находить **смех стримера по звуку** и учитывать **клипы, которые сделали зрители**.
-- **Раскладки**: игра сверху и вебкамера снизу, либо стример крупно. Раскладку можно запомнить одной кнопкой.
-- Вставки (мемы), «залипалки» (шарики) под видео, очередь задач, окно просмотра клипов.
-- **Разбор чата**: подсказывает, какие слова в чате конкретного стримера кричат на хороших моментах.
+The interface is available in **English and Russian**. Switch with the **RU / EN** link at the bottom of the left menu (the app restarts). By default it follows your Windows language.
 
-Всё настраивается в окне программы. Нужные настройки лежат на каждой вкладке, под кнопкой «Дополнительные настройки».
+## Features
 
-## Установка
+- **Live**: watches the stream and cuts a clip when chat and sound “explode”.
+- **Stream recording**: takes a VOD link and finds the brightest moments.
+- **Minute cuts**: splits a long video into one-minute pieces in phone format.
+- **Subtitles** for any video, with word highlighting and meme pictures instead of swear words.
+- Detects **the streamer's laughter by sound** and counts **clips that viewers made** on Twitch.
+- **Layouts**: game on top and the cam below, or the streamer large. You can teach the app a scene with one button.
+- Inserts (memes), bottom “fillers” (a ball bouncing through rings), a job queue, a clip viewer.
+- **Chat analysis**: shows which words in a particular streamer's chat are shouted at good moments, and learns them.
 
-1. Установите [Python](https://www.python.org/downloads/) (3.10 или новее). При установке поставьте галочку **Add Python to PATH**.
-2. Установите [ffmpeg](https://ffmpeg.org/): в командной строке `winget install Gyan.FFmpeg`.
-3. Скачайте этот репозиторий (зелёная кнопка **Code → Download ZIP**) и распакуйте.
-4. Запустите `INSTALL.bat` (один раз ставит нужные библиотеки).
-   Если у вас видеокарта NVIDIA и хотите быстрые субтитры, запустите ещё `INSTALL_GPU.bat`.
-5. Запускайте `START.bat`, откроется окно программы.
+Everything is configured inside the app. Each tab has an **Advanced settings** button with the options for that tab.
 
-При первом запуске программа сама докачает нужные компоненты (например, модель распознавания речи и TwitchDownloaderCLI для скачивания чата).
+## Install
 
-## Как пользоваться
+1. Install [Python](https://www.python.org/downloads/) (3.10 or newer). Tick **Add Python to PATH** in the installer.
+2. Install [ffmpeg](https://ffmpeg.org/): in a terminal run `winget install Gyan.FFmpeg`.
+3. Download this repository (green **Code → Download ZIP**) and unpack it.
+4. Run `INSTALL.bat` (installs the libraries, once). With an NVIDIA GPU you can also run `INSTALL_GPU.bat` for faster subtitles.
+5. Run `START.bat`. The app window opens.
 
-Откройте вкладку **Live** (вписать канал и нажать запуск) или **Запись стрима** (вставить ссылку на запись). Готовые клипы лежат в папке `clips`. Если раскладка определилась неверно, на вкладке **Клипы** есть кнопка «Запомнить сцену».
+On first run the app downloads what it needs (the speech model, TwitchDownloaderCLI for chat).
 
-## Важное
+## Usage
 
-- Программа использует неофициальные способы получения данных Twitch (запись эфира, чат, клипы зрителей). Если Twitch что-то поменяет, часть функций может перестать работать.
-- Клипы чужих стримов принадлежат их авторам. Перед публикацией убедитесь, что стример не против.
-- Проект не связан с Twitch и не одобрен Twitch. Twitch является товарным знаком своего владельца.
-- Проект сделан с помощью ИИ, пишется «как получилось». Ошибки возможны, ждём ваши Issues.
-- Используются сторонние программы со своими лицензиями: ffmpeg, yt-dlp, streamlink, faster-whisper, OpenCV, TwitchDownloaderCLI, chat-downloader.
+Open **Live** (enter a channel and start) or **Stream recording** (paste a VOD link). Finished clips are in the `clips` folder. If a layout was detected wrongly, use “Remember scene” on the **Clips** tab.
 
-## Поддержать проект
+For subtitles, set **Speech language in the video** (Advanced settings on the Subtitles tab): Russian, English, Ukrainian or Auto.
 
-Если программа сэкономила вам время, можно поддержать автора:
+## Good to know
 
-**[DonationAlerts](https://dalink.to/voljka)**
+- The app uses unofficial ways to get Twitch data (stream recording, chat, viewer clips). If Twitch changes something, some features may stop working.
+- Clips of other people's streams belong to their authors. Make sure the streamer is fine with it before posting.
+- Not affiliated with or endorsed by Twitch. Twitch is a trademark of its owner.
+- The project is made with AI help and comes “as is”. Bugs are possible, Issues are welcome.
+- Third-party tools with their own licenses are used: ffmpeg, yt-dlp, streamlink, faster-whisper, OpenCV, TwitchDownloaderCLI, chat-downloader.
+- The built-in swear-word filter for subtitle censorship currently covers Russian only.
 
-## Лицензия
+## Support the project
 
-[MIT](LICENSE): делайте с кодом что хотите.
+If the app saved you time, you can support the author:
+
+**[DonationAlerts](https://www.donationalerts.com/r/YOUR_NICK)**
+
+## License
+
+[MIT](LICENSE): do whatever you want with the code.

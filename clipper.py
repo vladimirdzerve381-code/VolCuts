@@ -36,6 +36,13 @@ import traceback
 import urllib.request
 import math
 from datetime import datetime
+try:
+    import i18n                      # перевод интерфейса (русский / English), см. i18n.py
+except Exception:                    # без модуля просто работаем по-русски
+    class i18n:                      # noqa
+        tr = staticmethod(lambda s: s)
+        install_stdout = staticmethod(lambda: None)
+        translate_parser = staticmethod(lambda p: None)
 from pathlib import Path
 
 os.environ.setdefault("OPENCV_LOG_LEVEL", "ERROR")
@@ -90,7 +97,7 @@ DELETE_TEMP = True           # удалять скачанные куски и �
 
 SUBTITLES = True
 WHISPER_MODEL = "small"      # tiny/base/small/medium/large-v3. Больше = точнее, но медленнее
-LANGUAGE = "ru"
+LANGUAGE = "ru"                # язык речи для субтитров: ru, en, uk... или auto (определить самой)
 SUB_UPPERCASE = True         # ЗАГЛАВНЫМИ БУКВАМИ
 REVIEW_AFTER_VOD = True      # после нарезки записи открыть страницу просмотра клипов
 NOTIFY_SOUND = True          # звуковой сигнал, когда клипы готовы
@@ -157,7 +164,7 @@ SHORT_PRE, SHORT_POST, SHORT_MIN, SHORT_MAX = _sv["pre"], _sv["post"], _sv["min"
 SETTING_TYPES = {
     "PRE_SECONDS": int, "POST_SECONDS": int, "MIN_LEN": int, "MAX_LEN": int,
     "SHORT_ON": bool, "SHORT_PRE": int, "SHORT_POST": int, "SHORT_MIN": int, "SHORT_MAX": int,
-    "NEAR_N": int, "LIVE_NEAR": bool, "LIVE_TRACK_MAX": int, "LIVE_BASELINE_SEC": int, "LIVE_MAX_PER_HOUR": int, "LIVE_NEAR_PER_HOUR": int, "NEAR_KEEP_DAYS": int, "LAUGH_AUDIO": bool, "LAUGH_WEIGHT": float, "USE_VIEWER_CLIPS": bool,
+    "NEAR_N": int, "LIVE_NEAR": bool, "LIVE_TRACK_MAX": int, "LIVE_BASELINE_SEC": int, "LIVE_MAX_PER_HOUR": int, "LIVE_NEAR_PER_HOUR": int, "NEAR_KEEP_DAYS": int, "LAUGH_AUDIO": bool, "LANGUAGE": str, "LAUGH_WEIGHT": float, "USE_VIEWER_CLIPS": bool,
     "TOP_N": int, "MIN_GAP": int, "MIN_SCORE": float, "LIVE_MIN_SCORE": float, "LIVE_COOLDOWN": int,
     "SUBTITLES": bool, "WHISPER_MODEL": str, "SUB_UPPERCASE": bool, "CENSOR": bool, "SUB_SIZE": int,
     "STICKER_STRETCH": bool, "BALLS_H": int, "BALLS_CHOP_H": int,
@@ -763,7 +770,7 @@ def run_chatstats(source, moments_arg="", learn=True):
     out = Path("анализ_чата")
     out.mkdir(exist_ok=True)
     path = out / f"{name}.txt"
-    path.write_text(text, encoding="utf-8")
+    path.write_text(i18n.tr(text), encoding="utf-8")
     if learn and learned:
         cnt, act = save_learned_words(learned, name)
         log(f"Запомнил слов из этой записи: {len(learned)}. Всего в памяти {cnt}, из них уже работают (нашлись в 2+ записях): {act}.")
@@ -1047,7 +1054,7 @@ def transcribe(wav_path):
                     path, device=dev, compute_type="float16" if dev == "cuda" else "int8")
             audio = read_wav_float(wav_path)
             segs, _ = _WHISPER["model"].transcribe(
-                audio, language=LANGUAGE, word_timestamps=True, vad_filter=True)
+                audio, language=(None if LANGUAGE == "auto" else LANGUAGE), word_timestamps=True, vad_filter=True)
             words = []
             for s in segs:
                 for w in (s.words or []):
@@ -3420,7 +3427,7 @@ def apply_profile_choice(key):
             d.mkdir(parents=True, exist_ok=True)
             f = d / "как пользоваться.txt"
             if not f.exists():
-                f.write_text(README_PACK.format(name=STICKER_PACK), encoding="utf-8")
+                f.write_text(i18n.tr(README_PACK).format(name=STICKER_PACK), encoding="utf-8")
         except OSError:
             pass
     # AUTO_DETECT включён всегда: если сцену из профиля узнать не удалось, пробуем найти вебку с лицом сами
@@ -3597,7 +3604,7 @@ def choose_meme_groups():
                 d.mkdir(parents=True, exist_ok=True)
                 f = d / "как пользоваться.txt"
                 if not f.exists():
-                    f.write_text(README_PACK.format(name=name), encoding="utf-8")
+                    f.write_text(i18n.tr(README_PACK).format(name=name), encoding="utf-8")
                 print(f"Создал папку стикеры/{name}. Положи туда картинки (можно и потом).")
             continue
         picked = []
@@ -3654,7 +3661,7 @@ def ensure_user_folders():
             os.makedirs(d, exist_ok=True)
             f = os.path.join(d, "как пользоваться.txt")
             if not os.path.exists(f):
-                open(f, "w", encoding="utf-8").write(text)
+                open(f, "w", encoding="utf-8").write(i18n.tr(text))
         except OSError:
             pass
 
@@ -3883,6 +3890,7 @@ def run_multi_live(pairs, extra):
 
 
 def main():
+    i18n.install_stdout()
     ensure_user_folders()
     ap = argparse.ArgumentParser(description="Авто-нарезка клипов для TikTok")
     sub = ap.add_subparsers(dest="cmd")
@@ -3948,6 +3956,7 @@ def main():
     pr = sub.add_parser("profile", help="добавить нового стримера (в т.ч. PNGtuber без лица)")
     pr.add_argument("name", help="название профиля, например pugod")
     pr.add_argument("source", help="ссылка на запись Twitch или видеофайл, где видны его сцены")
+    i18n.translate_parser(ap)
     a = ap.parse_args()
     global USE_PRESETS, INSERT_ON, INSERT_MODE, BALLS_ON
     if getattr(a, "balls", False):
