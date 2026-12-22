@@ -1,0 +1,6 @@
+numpy
+opencv-python
+faster-whisper
+yt-dlp
+streamlink
+chat-downloader
