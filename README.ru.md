@@ -46,7 +46,7 @@
 
 Если программа сэкономила вам время, можно поддержать автора:
 
-**[DonationAlerts](https://www.donationalerts.com/r/ВАШ_НИК)**
+**[DonationAlerts](https://dalink.to/voljka)**
 
 ## Лицензия
 
